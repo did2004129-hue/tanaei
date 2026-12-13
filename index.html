@@ -14618,7 +14618,7 @@ function FT10overlay(cur){let F=FT10.fr;if(!F)return;if(!(cur&&cur.on&&FT10.frH=
   if(!ok){F.style.display="none";return}let W=F.parentNode,bx=0,by=0,k="inset:0";
   if(FT10.vb){let xs=[],ys=[],ok2=!0;for(let[dx,dy]of[[-4.2,10.6],[4.2,10.6],[4.2,8.4],[-4.2,8.4]]){let v=new z.Vector3(ox+hc+dx,dy,7);let cz=v.clone().applyMatrix4(un.matrixWorldInverse).z;if(cz>-.2){ok2=!1;break}v.project(un);xs.push(r.left+(v.x*.5+.5)*r.width);ys.push(r.top+(-v.y*.5+.5)*r.height)}
     if(!ok2){F.style.display="none";return}bx=Math.max(0,Math.min(...xs));by=Math.max(0,Math.min(...ys));let bx2=Math.min(innerWidth,Math.max(...xs)),by2=Math.min(innerHeight,Math.max(...ys));if(bx2<=bx||by2<=by){F.style.display="none";return}k="left:"+Math.round(bx)+"px;top:"+Math.round(by)+"px;width:"+Math.round(bx2-bx)+"px;height:"+Math.round(by2-by)+"px"}
-  if(W&&W.id==="cinytw"&&W._k!==k){W._k=k;W.style.cssText="position:fixed;pointer-events:none;z-index:2;overflow:hidden;"+k}
+  if(W&&W.id==="cinytw"&&W._k!==k){W._k=k;W.style.cssText="position:fixed;pointer-events:none;z-index:2;overflow:hidden;"+k}if(W&&W.id==="cinytw")W.style.zIndex=FT10.ps===1?2:9000;
   F.style.transform=FT10H4(1280,720,P.map(q=>[q[0]-bx,q[1]-by]));F.style.display="block"}
 /* ===== كل إطار ===== */
 function FT10lights(d){if(!FT10.L){FT10.L=[];(Ue.parent||Ue).traverse(o=>{if(o.isLight)FT10.L.push(o)})}for(let L of FT10.L){let u=L.userData;if(u.cb==null||Math.abs(L.intensity-u.cb)>1e-4)u.b=L.intensity;L.intensity=u.b*d;u.cb=L.intensity}}

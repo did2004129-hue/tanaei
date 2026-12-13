@@ -4235,8 +4235,13 @@ Oi.outputColorSpace=z.SRGBColorSpace;
 document.getElementById("view").appendChild(Oi.domElement);window.__r=Oi;setTimeout(()=>{window.__sc=Ue;window.__un=un},0);
 var Ue=new Xr,un=new Ft(60,innerWidth/innerHeight,.1,600);
 addEventListener("resize",()=>{
-  un.aspect=innerWidth/innerHeight,un.updateProjectionMatrix(),Oi.setSize(innerWidth,innerHeight)
+  try{scrollTo(0,0)}catch(e){}un.aspect=innerWidth/innerHeight,un.updateProjectionMatrix(),Oi.setSize(innerWidth,innerHeight)
 });
+/* سفاري يعطي قياسات قديمة لحظة تدوير الشاشة: نعيد القياس بعد ما تستقر */
+(function(){let k=0,fire=()=>dispatchEvent(new Event("resize")),again=()=>{[80,250,600,1200,2200].forEach(t=>setTimeout(fire,t))};
+  addEventListener("orientationchange",again);try{screen.orientation&&screen.orientation.addEventListener("change",again)}catch(e){}
+  if(window.visualViewport)visualViewport.addEventListener("resize",()=>{clearTimeout(k);k=setTimeout(fire,120)});
+  addEventListener("pageshow",again)})();
 var xh=new ei(new Uint8Array([120,120,120,255,190,190,190,255,255,255,255,255]),3,1);
 xh.magFilter=xh.minFilter=Tt;
 xh.needsUpdate=!0;
@@ -7380,7 +7385,7 @@ function Jx(i){
     Xn?c=t?0:zn.gas-zn.rev:c=ot(c+zn.gas-zn.rev,-1,1),a.fuel<=0?c=0:(a.fuel=Math.max(0,a.fuel-(Math.abs(a.v)*.017+.02)*i),a.fuel<=0?qe("خلص البنزين!"):a.fuel<18&&!a.warned&&(a.warned=!0,qe("البنزين قرّب يخلص، رح للمحطة")),a.fuel>25&&(a.warned=!1)),a.drift=!t&&!!(zn.drift||ri.ShiftLeft||ri.ShiftRight),zn.drift&&!t&&a.fuel>0&&(c=1),Up(a,c,-s,!t&&(ri.Space||zn.brake),i),I.car&&(I.x=a.x,I.z=a.z),I.speed=0
   }else if(!I.lying&&!Hi()){
     (zn.run||zn.fast)&&!t&&!s&&!r&&(r=1);
-    let a=Math.min(1,Math.hypot(s,r)),c=ri.ShiftLeft||ri.ShiftRight||zn.run||zn.fast||Math.hypot(En.x,En.y)>.92,l=a>.08?a*(c&&Q.energy>1?7.5:3.2):0;
+    let a=Math.min(1,Math.hypot(s,r)),c=ri.ShiftLeft||ri.ShiftRight||zn.run||zn.fast||Math.hypot(En.x,En.y)>.92,l=a>.08?a*(c&&(Q.energy>1||I.inside==="cinema")?7.5:3.2):0;
     I.drag&&(l=Math.min(l,2)),l=SXspd(l,a,c),I.horse&&(l=a>.08?(c||PET.gallop?13:5.5):0),I.bike&&(l=a>.08?(c?10:6.5):0),I.hfly&&(l=a>.08?(c?40:24):0),I.hclimb&&(l=Math.min(l,4.5)),I.hspd&&(l*=1.5),I.hhold&&(l=Math.min(l,2.6)),(I.guard||I.nozzle)&&(l=Math.min(l,2.6)),I.speed+=(l-I.speed)*Math.min(1,i*12),t&&(I.speed=0);
     let h=I.x,u=I.z;
     if(l){
@@ -13086,7 +13091,7 @@ function ADHplay(i){
   try{if(ADH.a){ADH.a.pause();ADH.a=null}let a=new Audio(ADHDATA);a.preload="auto";a.volume=0;ADH.a=a;ADH.idx=i;a.addEventListener("ended",()=>{ADH.a===a&&(ADH.a=null,ADH.idx=-1)});a.addEventListener("error",()=>{ADH.a===a&&(ADH.a=null,ADH.idx=-1)});let p=a.play();p&&p.catch&&p.catch(()=>{});ADH.vt=0;ADHvol()}catch(e){}}
 function ADHvol(){
   let a=ADH.a;if(!a)return;let d=Math.hypot(I.x-ADH.MX,I.z-ADH.MZ),v;
-  if(I.inside==="mosque")v=1;else if(I.inside){v=["paris","cdg","plane","airport"].includes(I.inside)?0:.22}
+  if(I.inside==="mosque")v=1;else if(I.inside){v=["paris","cdg","plane","airport","cinema"].includes(I.inside)?0:.22}
   else{v=d<30?1:Math.max(.18,1-(d-30)/260);if(d>500)v*=Math.max(0,1-(d-500)/200)}
   try{a.volume=Math.max(0,Math.min(1,v))}catch(e){}}
 function ADHfx(dt){
@@ -14067,7 +14072,7 @@ function FT3frame(){
         else if(w==="dust"){g.fillStyle="rgba(200,140,70,"+.42*k+")";g.fillRect(0,0,W,H);g.fillStyle="rgba(230,180,110,"+.22*k+")";for(let i=0;i<60;i++){let d=FT3.dp[i]||(FT3.dp[i]={x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()*.8});d.x+=14*d.s;d.y+=Math.sin((d.x+i*37)/90)*1.2;if(d.x>W+40){d.x=-40;d.y=Math.random()*H}g.fillRect(d.x,d.y,28*d.s,3*d.s)}}
         if(FT3.fl>0){g.fillStyle="rgba(255,255,255,"+Math.min(.85,FT3.fl)+")";g.fillRect(0,0,W,H);FT3.fl-=.06}}}
     if(w==="storm"&&out&&FT3.k>.5&&now>FT3.th){FT3.th=now+9000+Math.random()*14000;FT3.fl=.9;setTimeout(FT3thunder,700+Math.random()*1800)}
-    let c=FT3.ac;if(c&&FT3.rg){let tr=(w==="rain"||w==="storm")?(I.inside?.025:.09)*(w==="storm"?1.4:1):0,tw=w==="dust"?(I.inside?.02:.1):0;FT3.rg.gain.value+=(tr-FT3.rg.gain.value)*.05;FT3.wg.gain.value+=(tw-FT3.wg.gain.value)*.05}
+    let c=FT3.ac;if(c&&FT3.rg){let tr=(w==="rain"||w==="storm")?(I.inside==="cinema"?0:I.inside?.025:.09)*(w==="storm"?1.4:1):0,tw=w==="dust"?(I.inside==="cinema"?0:I.inside?.02:.1):0;FT3.rg.gain.value+=(tr-FT3.rg.gain.value)*.05;FT3.wg.gain.value+=(tw-FT3.wg.gain.value)*.05}
   }catch(e){}
   requestAnimationFrame(FT3frame)}
 requestAnimationFrame(FT3frame);
@@ -14597,11 +14602,12 @@ function FT10lap(k){let H=FT10.H[k-1],rows=[];let rq=FT10.req||{};rows.push([`�
 /* ===== مشغّل يوتيوب مثبت على الشاشة ===== */
 function FT10rm(F){let W=F.parentNode;F.remove();if(W&&W.id==="cinytw")W.remove()}
 function FT10fr(H){let F=FT10.fr;if(!H){if(F){FT10rm(F);FT10.fr=null;FT10.frH=null}return}
-  if(FT10.frH===H&&F)return;if(F)FT10rm(F);let f=FT10F[H.f],st=Math.max(0,Math.floor((Date.now()-H.t0)/1e3));F=document.createElement("iframe");F.id="cinyt";F.allow="autoplay; encrypted-media";F.setAttribute("tabindex","-1");F.style.cssText="position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none;z-index:2;background:#000;display:none";F.src="https://www.youtube-nocookie.com/embed/"+f.yt+"?autoplay=1&mute=1&controls=0&disablekb=1&rel=0&modestbranding=1&playsinline=1&fs=0&iv_load_policy=3&enablejsapi=1&start="+st+"&origin="+encodeURIComponent(location.origin);
-  F.onload=()=>{try{F.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*")}catch(e){}};let W=document.createElement("div");W.id="cinytw";W.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:2";W.appendChild(F);document.body.appendChild(W);FT10.fr=F;FT10.frH=H;H.unm=0}
+  if(FT10.frH===H&&F)return;if(F)FT10rm(F);let f=FT10F[H.f],st=Math.max(0,Math.floor((Date.now()-H.t0)/1e3));F=document.createElement("iframe");F.id="cinyt";F.allow="autoplay; encrypted-media";F.setAttribute("tabindex","-1");F.style.cssText="position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:auto;z-index:2;background:#000;display:none";F.src="https://www.youtube-nocookie.com/embed/"+f.yt+"?autoplay=1&mute=1&controls=0&disablekb=1&rel=0&modestbranding=1&playsinline=1&fs=0&iv_load_policy=3&enablejsapi=1&start="+st+"&origin="+encodeURIComponent(location.origin);
+  F.onload=()=>{try{F.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*")}catch(e){}};let W=document.createElement("div");W.id="cinytw";W.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:2";W.appendChild(F);document.body.appendChild(W);FT10.fr=F;FT10.frH=H;H.unm=0;FT10.ps=-1}
 function FT10cmd(F,fn,args){try{F.contentWindow.postMessage(JSON.stringify({event:"command",func:fn,args:args||[]}),"*")}catch(e){}}
 window.addEventListener("message",e=>{let F=FT10.fr;if(!F||e.source!==F.contentWindow)return;let d;try{d=typeof e.data==="string"?JSON.parse(e.data):e.data}catch(x){return}if(!d||d.event!=="infoDelivery"||!d.info)return;let H=FT10.frH,i=d.info;if(!H)return;
   if(i.duration)FT10.durs[H.f]=i.duration;
+  if(i.playerState!=null){FT10.ps=i.playerState;F.style.pointerEvents=i.playerState===1?"none":"auto"}
   if(i.playerState===1&&!H.unm){H.unm=1;FT10cmd(F,"unMute");FT10cmd(F,"setVolume",[100])}
   if(i.playerState===2&&H.on)FT10cmd(F,"playVideo");
   if(i.playerState===0&&H.on)FT10end(H);
@@ -14629,6 +14635,8 @@ function FT10fx(dt){if(gt&&gt.mall&&!FT10.mall)FT10mall();if(!FT10.ready||!gt.ci
   for(let H of FT10.H)if(H.on&&H.net&&0){}
   /* مشغّل يوتيوب */
   if(cur&&cur.on){if(FT10.frH!==cur)FT10fr(cur)}else if(FT10.fr&&!(cur&&cur.on))FT10fr(null);FT10overlay(cur);
+  {let hn=document.getElementById("ft10hint");if(!hn){hn=document.createElement("div");hn.id="ft10hint";hn.style.cssText="position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:99990;background:rgba(0,0,0,.75);color:#ffd36a;padding:8px 16px;border-radius:12px;font:700 15px Cairo,Tahoma,sans-serif;direction:rtl;pointer-events:none;display:none;white-space:nowrap";hn.textContent="▶ المس الشاشة لتشغيل الفلم والصوت";document.body.appendChild(hn)}
+   hn.style.display=(FT10.fr&&FT10.fr.style.display==="block"&&FT10.ps!==1)?"block":"none"}
   /* ظلام أثناء العرض */
   let want=cur&&cur.on&&!FT10.vb?.07:1;FT10.dark+=(want-FT10.dark)*Math.min(1,dt*2.5);if(Math.abs(FT10.dark-1)>.01||FT10.wasDark){FT10lights(FT10.dark);FT10.wasDark=Math.abs(FT10.dark-1)>.01}
   if(FT10.seat){if(Math.hypot(I.x-FT10.seat.x,I.z-FT10.seat.z)>.012){try{Ct.userData.sit=!1}catch(e){}FT10.seat=null}else{I.x=FT10.seat.x;I.z=FT10.seat.z}}}
@@ -14647,7 +14655,6 @@ function FT10ask(cb,title,url){try{document.exitPointerLock&&document.exitPointe
 function FT10copy(t){let ok=()=>qe("📋 اننسخ الرابط · الصقه وين تبي",2500),fb=()=>{try{let a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0;top:0;left:0";document.body.appendChild(a);a.focus();a.select();let r=document.execCommand("copy");a.remove();r?ok():qe("ما قدرت أنسخ، انسخه يدويًا: "+t,6000)}catch(e){qe("ما قدرت أنسخ، انسخه يدويًا: "+t,6000)}};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
 function FT10yid(u){u=String(u||"").trim();let m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/);return m?m[1]:null}
 function FT10idx(y,n){let i=FT10F.findIndex(f=>f.yt===y);if(i<0){FT10F.push({t:n||"فلم مخصص",cat:"رابط",yt:y,c:["#3a4a7a","#080a14"]});i=FT10F.length-1}return i}
-setTimeout(()=>{try{let c=Oi.domElement;c.addEventListener("webglcontextlost",e=>{e.preventDefault();if(document.getElementById("ft10lost"))return;let d=document.createElement("div");d.id="ft10lost";d.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;background:#7a1020;color:#fff;padding:10px 16px;border-radius:12px;font:700 15px Cairo,Tahoma,sans-serif;direction:rtl;text-align:center";d.innerHTML="⚠️ المتصفح قطع الرسم عن كرت الشاشة<br><button style='margin-top:6px;padding:6px 14px;border:0;border-radius:8px;font:700 14px Cairo,Tahoma,sans-serif'>إعادة التحميل</button>";d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)},!1)}catch(e){}},4000);
 function FT10price(){return 30}
 var FT10TTL=150*60000;
 function FT10tix(){Q.tix=Q.tix||[];let n=Date.now();Q.tix.forEach(t=>{if(!t.exp)t.exp=n+FT10TTL});let b=Q.tix.length;Q.tix=Q.tix.filter(t=>t.exp>n);if(Q.tix.length<b)try{Bn()}catch(e){}return Q.tix}
